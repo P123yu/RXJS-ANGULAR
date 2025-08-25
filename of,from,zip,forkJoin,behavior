@@ -1,0 +1,129 @@
+import { Component, signal } from '@angular/core';
+import { Subject } from 'rxjs';
+// import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
+})
+export class App {
+  protected readonly title = signal('rxjs-angular');
+
+  city$: Observable<string[]> = of(['pune', 'patna', 'mumbai', 'delhi']);
+  city$: Observable<string> = from(['pune', 'patna', 'mumbai', 'delhi']);
+
+  of in rxjs ================================================================
+
+  of will emit data whole as list
+
+  city$: Observable<string[]> = of(['pune', 'patna', 'mumbai', 'delhi']);
+
+  print normal data on console of rxjs
+
+  constructor() {
+    this.city$.subscribe((res) => {
+      console.log(res);
+    });
+  }
+
+  print upper case data of console with using map() in rxjs ===================
+
+  constructor() {
+    this.city$.pipe(map((city) => city.map(c => c.toUpperCase()))).subscribe((res) => {
+      console.log(res);
+    });
+  }
+
+  print upper case data of console with using filter() in rxjs ===================
+
+  constructor() {
+    this.city$.pipe(map((city) => city.filter((c) => c === 'pune'))).subscribe((res) => {
+      console.log(res);
+    });
+  }
+
+  from in rxjs ==============================================================
+
+  city$: Observable<string> = from(['pune', 'patna', 'mumbai', 'delhi']);
+  constructor() {
+    this.city$.pipe(map((city) => city.toUpperCase())).subscribe((res) => {
+      console.log(res);
+    });
+  }
+
+  or
+
+  cities: string[] = ['pune', 'patna', 'mumbai', 'delhi'];
+
+  city$: Observable<string> = from(this.cities);
+  constructor() {
+    this.city$.pipe(map((city) => city.toUpperCase())).subscribe((res) => {
+      console.log(res);
+    });
+  }
+
+   from([...]) = emits each item individually
+   of([...]) = emits the array as a whole
+
+  zip (it will take each pair value) ==================================
+
+  state: string[] = ['pune', 'patna', 'mumbai', 'delhi'];
+  cities: string[] = ['MH', 'BR', 'MH', 'DL'];
+
+  private readonly state$: Observable<string> = from(this.state);
+  private readonly cities$: Observable<string> = from(this.cities);
+
+  constructor() {
+    zip(this.state$, this.cities$).subscribe(([state, cities]) => {
+      console.log('State:', state, 'Cities:', cities);
+    });
+  }
+
+  forkjoin (it will take last pair of value for from)=================================================
+
+  forkJoin is used to combine multiple observables and wait for all of them to complete before emitting a single value.
+
+  state: string[] = ['pune', 'patna', 'mumbai', 'delhi'];
+  cities: string[] = ['MH', 'BR', 'MH', 'DL'];
+
+  private readonly state$: Observable<string[]> = of(this.state);
+  private readonly cities$: Observable<string[]> = of(this.cities);
+
+  constructor() {
+    forkJoin([this.state$, this.cities$]).subscribe(([state, cities]) => {
+      console.log('State:', state, 'Cities:', cities);
+    });
+  }
+
+   reduce ====================================================================
+
+  data: number[] = [1, 2, 3, 4];
+
+  private readonly result$: Observable<number> = from(this.data);
+
+  constructor() {
+    this.result$.pipe(reduce((acc, val) => acc + val, 0)).subscribe((res) => {
+      console.log(res); // 10
+    });
+  }
+
+
+
+
+  // subject
+
+   private readonly subject$: Subject<number> = new Subject();
+
+  constructor() {
+    this.subject$.subscribe((res) => {
+      console.log('Received:', res);
+    });
+
+    this.subject$.next(10);
+    this.subject$.next(20);
+    this.subject$.next(30);
+  }
+
+}
