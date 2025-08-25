@@ -126,4 +126,28 @@ export class App {
     this.subject$.next(30);
   }
 
+// tap =================================================================
+
+
+private citySubscription!: Subscription;
+  public savedCities: string[] = []; // store original data
+
+  ngOnInit(): void {
+    this.citySubscription = of(['pune', 'patna', 'mumbai', 'delhi'])
+      .pipe(
+        tap((cities) => {
+          this.savedCities = [...cities]; // save for later
+          console.log('Saved in tap:', this.savedCities);
+        }),
+        map((cities) => cities.map((city) => city.toUpperCase()))
+      )
+      .subscribe((transformed) => {
+        console.log('Transformed in subscribe:', transformed);
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.citySubscription.unsubscribe();
+  }
+
 }
