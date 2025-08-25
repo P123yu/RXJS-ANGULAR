@@ -1,0 +1,24 @@
+import { Component, OnDestroy } from '@angular/core';
+import { Observable, of, Subscription } from 'rxjs';
+
+@Component({
+  selector: 'app-my-component',
+  template: `<p>Check console for output</p>`
+})
+export class MyComponent implements OnDestroy {
+  cityNames$: Observable<string[]> = of(['pune', 'patna', 'mumbai', 'delhi']); // Observable
+  private cityNamesSub!: Subscription; // Subscription
+
+  constructor() {
+    this.cityNamesSub = this.cityNames$.subscribe((cities) => {
+      console.log('All cities:', cities); 
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.cityNamesSub) {
+      this.cityNamesSub.unsubscribe();
+      console.log('Unsubscribed from cityNames$ ✅');
+    }
+  }
+}
